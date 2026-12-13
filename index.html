@@ -396,6 +396,13 @@
       ctx.fillStyle = isBump ? (x % 8 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.22)') : (x % 8 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.04)');
       ctx.fillRect(x, 0, 2, 512);
     }
+    if (!isBump) {
+      ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.moveTo(0, 72); ctx.lineTo(512, 72); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 440); ctx.lineTo(512, 440); ctx.stroke();
+      ctx.setLineDash([]);
+    }
     var tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(3, 3);
@@ -536,11 +543,11 @@
 
     // Front & Rear Uprights (pivot flat backward onto the floor when folded!)
     var legGroup = new THREE.Group();
-    legGroup.position.set(0, -0.58, 0.24);
+    legGroup.position.set(0, -0.58, 0.32);
     [-0.49, 0.49].forEach(function (lx) {
       legGroup.add(makeTube([
         new THREE.Vector3(lx, 0, 0),
-        new THREE.Vector3(lx, 0.62, -0.14)
+        new THREE.Vector3(lx, 0.63, -0.18)
       ], 0.028, aluMat, 'frame'));
     });
     root.add(legGroup);
@@ -550,8 +557,8 @@
     [-0.49, 0.49].forEach(function (lx) {
       rearLegGroup.add(makeTube([
         new THREE.Vector3(lx, 0, 0),
-        new THREE.Vector3(lx, 0.34, 0.10)
-      ], 0.027, aluMat, 'frame'));
+        new THREE.Vector3(lx, 0.60, 0.38)
+      ], 0.026, aluMat, 'frame'));
     });
     root.add(rearLegGroup);
 
@@ -568,12 +575,14 @@
     ], 0.027, aluMat, 'frame'));
 
     var seatShape = new THREE.Shape();
-    seatShape.moveTo(-0.50, 0.00);
-    seatShape.lineTo(0.50, 0.00);
-    seatShape.lineTo(0.50, 0.46);
-    seatShape.lineTo(0.37, 0.61);
-    seatShape.lineTo(-0.37, 0.61);
-    seatShape.lineTo(-0.50, 0.46);
+    seatShape.moveTo(-0.50, 0.02);
+    seatShape.lineTo(0.50, 0.02);
+    seatShape.lineTo(0.50, 0.36);
+    seatShape.lineTo(0.41, 0.40);
+    seatShape.lineTo(0.34, 0.59);
+    seatShape.lineTo(-0.34, 0.59);
+    seatShape.lineTo(-0.41, 0.40);
+    seatShape.lineTo(-0.50, 0.36);
     seatShape.closePath();
     var seatGeo = new THREE.ExtrudeGeometry(seatShape, { depth: 0.032, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
     var seatCloth = new THREE.Mesh(seatGeo, fabricMat);
@@ -601,16 +610,20 @@
     var backShape = new THREE.Shape();
     backShape.moveTo(-0.50, 0.08);
     backShape.lineTo(0.50, 0.08);
-    backShape.lineTo(0.50, 0.34);
-    backShape.lineTo(0.46, 0.40);
-    backShape.lineTo(0.50, 0.48);
-    backShape.lineTo(0.50, 0.69);
-    backShape.lineTo(0.36, 0.83);
-    backShape.lineTo(-0.36, 0.83);
-    backShape.lineTo(-0.50, 0.69);
-    backShape.lineTo(-0.50, 0.48);
-    backShape.lineTo(-0.46, 0.40);
-    backShape.lineTo(-0.50, 0.34);
+    backShape.lineTo(0.50, 0.32);
+    backShape.lineTo(0.44, 0.39);
+    backShape.lineTo(0.44, 0.48);
+    backShape.lineTo(0.50, 0.54);
+    backShape.lineTo(0.50, 0.65);
+    backShape.lineTo(0.37, 0.72);
+    backShape.lineTo(0.33, 0.83);
+    backShape.lineTo(-0.33, 0.83);
+    backShape.lineTo(-0.37, 0.72);
+    backShape.lineTo(-0.50, 0.65);
+    backShape.lineTo(-0.50, 0.54);
+    backShape.lineTo(-0.44, 0.48);
+    backShape.lineTo(-0.44, 0.39);
+    backShape.lineTo(-0.50, 0.32);
     backShape.closePath();
     var backGeo = new THREE.ExtrudeGeometry(backShape, { depth: 0.034, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
     var backCloth = new THREE.Mesh(backGeo, fabricMat);
@@ -712,23 +725,24 @@
       // Real-world clamshell flat fold (matches official Autumntree folded photo):
       // Seat folds UP toward backrest, sled+legs fold flat into same plane, armrests align along outer sides, pack rests flat
       foldProgress += ((isFolded ? 1 : 0) - foldProgress) * 0.12;
-      root.rotation.x = rotX + foldProgress * 0.22;
-      seatGroup.rotation.x = -foldProgress * 1.42;
-      seatGroup.position.y = -0.24 + foldProgress * 0.02;
-      backGroup.rotation.x = -0.18 + foldProgress * 1.56;
+      root.rotation.x = rotX + foldProgress * 0.34;
+      seatGroup.rotation.x = -foldProgress * 1.46;
+      seatGroup.position.y = -0.24 - foldProgress * 0.06;
+      seatGroup.position.z = -0.24 + foldProgress * 0.04;
+      backGroup.rotation.x = -0.18 + foldProgress * 1.58;
       backGroup.position.y = -0.24 - foldProgress * 0.14;
-      sledGroup.rotation.x = -foldProgress * 1.42;
-      sledGroup.position.y = -0.58 + foldProgress * 0.22;
-      sledGroup.position.z = -foldProgress * 0.12;
-      legGroup.rotation.x = -foldProgress * 1.42;
-      legGroup.position.y = -0.58 + foldProgress * 0.22;
-      legGroup.position.z = 0.24 - foldProgress * 0.26;
-      rearLegGroup.rotation.x = foldProgress * 1.42;
-      rearLegGroup.position.y = -0.58 + foldProgress * 0.22;
+      sledGroup.rotation.x = -foldProgress * 1.46;
+      sledGroup.position.y = -0.58 + foldProgress * 0.24;
+      sledGroup.position.z = -foldProgress * 0.10;
+      legGroup.rotation.x = -foldProgress * 1.46;
+      legGroup.position.y = -0.58 + foldProgress * 0.24;
+      legGroup.position.z = 0.24 - foldProgress * 0.24;
+      rearLegGroup.rotation.x = foldProgress * 1.46;
+      rearLegGroup.position.y = -0.58 + foldProgress * 0.24;
       for (var a = 0; a < armGroups.length; a++) {
-        armGroups[a].position.y = 0.04 - foldProgress * 0.40;
-        armGroups[a].position.z = 0.10 - foldProgress * 0.08;
-        armGroups[a].rotation.x = foldProgress * 0.05;
+        armGroups[a].position.y = 0.04 - foldProgress * 0.42;
+        armGroups[a].position.z = 0.10 - foldProgress * 0.06;
+        armGroups[a].rotation.x = foldProgress * 0.04;
       }
 
       bagProgress += ((showBag ? 1 : 0) - bagProgress) * 0.12;
