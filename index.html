@@ -234,16 +234,15 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1900);
   }
 
-  // 2025 version: all 3 colors feature oil-coated dark walnut armrests
   var palette = {
     olive: {
       name: '카키 · 리얼 월넛 팔걸이 + 전용가방',
-      cssHex: '#566444', rgb: [86, 100, 68], hemRgb: [68, 80, 52],
+      cssHex: '#5A6747', rgb: [90, 103, 71], hemRgb: [70, 82, 54],
       woodRgb: [72, 42, 30]
     },
     black: {
       name: '블랙 · 리얼 월넛 팔걸이 + 전용가방',
-      cssHex: '#1D1F23', rgb: [30, 32, 36], hemRgb: [20, 22, 25],
+      cssHex: '#1E2024', rgb: [30, 32, 36], hemRgb: [20, 22, 25],
       woodRgb: [72, 42, 30]
     },
     tan: {
@@ -253,11 +252,12 @@
     }
   };
 
-  var rotY = -0.52;
-  var rotX = 0.24;
-  var velY = 0.003;
+  var isPortrait = (window.innerHeight || 640) > (window.innerWidth || 360);
+  var rotY = -0.50;
+  var rotX = 0.28;
+  var velY = 0.0025;
   var velX = 0;
-  var zoomDist = 4.6;
+  var zoomDist = isPortrait ? 6.8 : 5.8;
   var isFolded = false;
   var showBag = false;
   var isCamp = false;
@@ -334,7 +334,7 @@
       var dyp = e.touches[0].clientY - e.touches[1].clientY;
       var nd = Math.hypot(dxp, dyp);
       if (pinchDist > 0) {
-        zoomDist = Math.max(2.9, Math.min(7.2, zoomDist - (nd - pinchDist) * 0.015));
+        zoomDist = Math.max(3.8, Math.min(9.5, zoomDist - (nd - pinchDist) * 0.015));
       }
       pinchDist = nd;
       return;
@@ -347,7 +347,7 @@
     velY = dx * 0.012;
     velX = dy * 0.008;
     rotY += velY;
-    rotX = Math.max(-0.25, Math.min(0.85, rotX + velX));
+    rotX = Math.max(-0.2, Math.min(0.95, rotX + velX));
     lastX = pt.clientX;
     lastY = pt.clientY;
   }
@@ -362,7 +362,7 @@
   }
 
   stage.addEventListener('wheel', function (e) {
-    zoomDist = Math.max(2.9, Math.min(7.2, zoomDist + e.deltaY * 0.003));
+    zoomDist = Math.max(3.8, Math.min(9.5, zoomDist + e.deltaY * 0.003));
   }, { passive: true });
 
   if (window.PointerEvent) {
@@ -382,7 +382,6 @@
     window.addEventListener('mouseup', handleEnd);
   }
 
-  // High-res procedural PBR textures for Three.js WebGL
   function makeOxfordTexture(baseHex, isBump) {
     var c = document.createElement('canvas');
     c.width = 512; c.height = 512;
@@ -407,10 +406,10 @@
     var c = document.createElement('canvas');
     c.width = 512; c.height = 256;
     var ctx = c.getContext('2d');
-    ctx.fillStyle = '#4B2D21';
+    ctx.fillStyle = '#4E3024';
     ctx.fillRect(0, 0, 512, 256);
     for (var y = 0; y < 256; y += 3) {
-      ctx.strokeStyle = y % 6 === 0 ? 'rgba(28,14,9,0.45)' : 'rgba(110,70,50,0.25)';
+      ctx.strokeStyle = y % 6 === 0 ? 'rgba(25,12,8,0.45)' : 'rgba(115,75,55,0.28)';
       ctx.lineWidth = 1.4 + (y % 3) * 0.5;
       ctx.beginPath();
       ctx.moveTo(0, y);
@@ -430,7 +429,6 @@
     ctx.setLineDash([14, 10]);
     ctx.strokeRect(16, 16, 480, 352);
     ctx.setLineDash([]);
-    // Double triangle AUTUMNTREE mark
     ctx.strokeStyle = '#F2F4F7';
     ctx.lineWidth = 14;
     ctx.lineJoin = 'round';
@@ -448,7 +446,6 @@
     return new THREE.CanvasTexture(c);
   }
 
-  // Real WebGL 3D Engine (runs in mobile/desktop browsers via web link)
   function startWebGL() {
     if (typeof THREE === 'undefined') throw new Error('no THREE');
     var w = stage.clientWidth || window.innerWidth || 360;
@@ -459,44 +456,45 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.12;
     stage.appendChild(renderer.domElement);
 
     var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
-    camera.position.set(0, 1.05, zoomDist);
-    camera.lookAt(0, -0.06, 0);
+    var camera = new THREE.PerspectiveCamera(32, w / h, 0.1, 100);
+    camera.position.set(0, 1.35, zoomDist);
+    camera.lookAt(0, -0.05, 0);
 
-    var hemi = new THREE.HemisphereLight(0xffffff, 0x7d7468, 1.05);
+    var hemi = new THREE.HemisphereLight(0xffffff, 0x9b9387, 1.25);
     scene.add(hemi);
-    var key = new THREE.DirectionalLight(0xfff8ee, 1.35);
-    key.position.set(3.2, 5.2, 4.2);
+    var key = new THREE.DirectionalLight(0xfff9f0, 1.25);
+    key.position.set(3.2, 5.5, 4.2);
     key.castShadow = true;
     key.shadow.mapSize.width = 1024;
     key.shadow.mapSize.height = 1024;
     scene.add(key);
-    var fill = new THREE.DirectionalLight(0xdbe8ff, 0.65);
-    fill.position.set(-4, 2.5, -2.5);
+    var fill = new THREE.DirectionalLight(0xeef4ff, 0.85);
+    fill.position.set(-4, 3, 2);
     scene.add(fill);
-    var rim = new THREE.DirectionalLight(0xffffff, 0.45);
+    var rim = new THREE.DirectionalLight(0xffffff, 0.55);
     rim.position.set(0, 3, -5);
     scene.add(rim);
 
-    var floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.24 }));
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.22 }));
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.64;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    var aluMat = new THREE.MeshStandardMaterial({ color: 0xDDE2E8, metalness: 0.86, roughness: 0.22 });
+    // Bright anodized silver aluminum (not dark gray)
+    var aluMat = new THREE.MeshStandardMaterial({ color: 0xECEFF4, metalness: 0.42, roughness: 0.26 });
     var blackMat = new THREE.MeshStandardMaterial({ color: 0x191A1D, metalness: 0.2, roughness: 0.65 });
-    var fabricTex = makeOxfordTexture(palette.olive.cssHex, false);
-    var fabricBump = makeOxfordTexture(palette.olive.cssHex, true);
     var fabricMat = new THREE.MeshStandardMaterial({
-      map: fabricTex, bumpMap: fabricBump, bumpScale: 0.012, roughness: 0.92, metalness: 0.02, side: THREE.DoubleSide
+      map: makeOxfordTexture(palette.olive.cssHex, false),
+      bumpMap: makeOxfordTexture(palette.olive.cssHex, true),
+      bumpScale: 0.012, roughness: 0.90, metalness: 0.02, side: THREE.DoubleSide
     });
     var woodMat = new THREE.MeshPhysicalMaterial({
-      map: makeWalnutTexture(), roughness: 0.38, metalness: 0.05, clearcoat: 0.45, clearcoatRoughness: 0.28
+      map: makeWalnutTexture(), roughness: 0.36, metalness: 0.05, clearcoat: 0.45, clearcoatRoughness: 0.28
     });
     var logoMat = new THREE.MeshStandardMaterial({ map: makeLogoTexture(), roughness: 0.78 });
 
@@ -505,8 +503,6 @@
       fabricMat.needsUpdate = true;
     };
 
-    // Proportions from official spec: W=370mm, D=260mm, H=425mm -> scale 1.0 = ~37cm
-    // W=1.08, D=0.78, H=1.18
     var root = new THREE.Group();
     scene.add(root);
 
@@ -517,70 +513,79 @@
       return m;
     }
 
-    // 1. Base Sled Frame (pivots flat when folded to match real folded photo)
-    var baseGroup = new THREE.Group();
-    baseGroup.position.set(0, -0.58, -0.32);
-    baseGroup.add(makeTube([
-      new THREE.Vector3(-0.52, 0, -0.06),
-      new THREE.Vector3(-0.52, 0, 0.56),
-      new THREE.Vector3(-0.44, 0, 0.66),
-      new THREE.Vector3(0.44, 0, 0.66),
-      new THREE.Vector3(0.52, 0, 0.56),
-      new THREE.Vector3(0.52, 0, -0.06)
+    // 1. Floor Sled (stays flat on floor when folded!)
+    var sledGroup = new THREE.Group();
+    sledGroup.position.set(0, -0.58, 0);
+    sledGroup.add(makeTube([
+      new THREE.Vector3(-0.49, 0, -0.34),
+      new THREE.Vector3(-0.49, 0, 0.28),
+      new THREE.Vector3(-0.41, 0, 0.38),
+      new THREE.Vector3(0.41, 0, 0.38),
+      new THREE.Vector3(0.49, 0, 0.28),
+      new THREE.Vector3(0.49, 0, -0.34)
     ], 0.028, aluMat, 'frame'));
 
     [-0.26, 0.26].forEach(function (rx) {
       var pad = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.11, 16), blackMat);
       pad.rotation.z = Math.PI / 2;
-      pad.position.set(rx, 0, 0.66);
+      pad.position.set(rx, 0, 0.38);
       pad.userData = { part: 'pad' };
-      baseGroup.add(pad);
+      sledGroup.add(pad);
     });
+    root.add(sledGroup);
 
-    [-0.52, 0.52].forEach(function (lx) {
-      baseGroup.add(makeTube([
-        new THREE.Vector3(lx, 0, 0.54),
-        new THREE.Vector3(lx, 0.62, 0.34)
+    // Front & Rear Uprights (pivot flat backward onto the floor when folded!)
+    var legGroup = new THREE.Group();
+    legGroup.position.set(0, -0.58, 0.24);
+    [-0.49, 0.49].forEach(function (lx) {
+      legGroup.add(makeTube([
+        new THREE.Vector3(lx, 0, 0),
+        new THREE.Vector3(lx, 0.62, -0.14)
       ], 0.028, aluMat, 'frame'));
-      baseGroup.add(makeTube([
-        new THREE.Vector3(lx, 0, -0.04),
-        new THREE.Vector3(lx, 0.34, 0.08)
+    });
+    root.add(legGroup);
+
+    var rearLegGroup = new THREE.Group();
+    rearLegGroup.position.set(0, -0.58, -0.34);
+    [-0.49, 0.49].forEach(function (lx) {
+      rearLegGroup.add(makeTube([
+        new THREE.Vector3(lx, 0, 0),
+        new THREE.Vector3(lx, 0.34, 0.10)
       ], 0.027, aluMat, 'frame'));
     });
-    root.add(baseGroup);
+    root.add(rearLegGroup);
 
-    // 2. Seat Assembly
+    // 2. Seat Assembly (wraps around left/right/front tubes with corner cutouts!)
     var seatGroup = new THREE.Group();
     seatGroup.position.set(0, -0.24, -0.24);
     seatGroup.add(makeTube([
       new THREE.Vector3(-0.49, 0, 0),
-      new THREE.Vector3(-0.49, 0.02, 0.54),
-      new THREE.Vector3(-0.40, 0.03, 0.64),
-      new THREE.Vector3(0.40, 0.03, 0.64),
-      new THREE.Vector3(0.49, 0.02, 0.54),
+      new THREE.Vector3(-0.49, 0.01, 0.50),
+      new THREE.Vector3(-0.41, 0.02, 0.60),
+      new THREE.Vector3(0.41, 0.02, 0.60),
+      new THREE.Vector3(0.49, 0.01, 0.50),
       new THREE.Vector3(0.49, 0, 0)
     ], 0.027, aluMat, 'frame'));
 
-    // Seat canvas with corner cutout shape
     var seatShape = new THREE.Shape();
-    seatShape.moveTo(-0.46, 0.02);
-    seatShape.lineTo(0.46, 0.02);
-    seatShape.lineTo(0.46, 0.50);
-    seatShape.lineTo(0.34, 0.61);
-    seatShape.lineTo(-0.34, 0.61);
-    seatShape.lineTo(-0.46, 0.50);
+    seatShape.moveTo(-0.50, 0.00);
+    seatShape.lineTo(0.50, 0.00);
+    seatShape.lineTo(0.50, 0.46);
+    seatShape.lineTo(0.37, 0.61);
+    seatShape.lineTo(-0.37, 0.61);
+    seatShape.lineTo(-0.50, 0.46);
     seatShape.closePath();
-    var seatGeo = new THREE.ExtrudeGeometry(seatShape, { depth: 0.026, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
+    var seatGeo = new THREE.ExtrudeGeometry(seatShape, { depth: 0.032, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
     var seatCloth = new THREE.Mesh(seatGeo, fabricMat);
     seatCloth.rotation.x = Math.PI / 2;
-    seatCloth.position.set(0, 0.04, 0.02);
+    seatCloth.position.set(0, 0.036, 0.01);
     seatCloth.castShadow = true;
     seatCloth.receiveShadow = true;
     seatCloth.userData = { part: 'fabric' };
     seatGroup.add(seatCloth);
     root.add(seatGroup);
 
-    // 3. Backrest Assembly
+    // 3. Backrest Assembly (wraps around vertical tubes with top & waist cutouts!)
     var backGroup = new THREE.Group();
     backGroup.position.set(0, -0.24, -0.26);
     backGroup.rotation.x = -0.18;
@@ -594,43 +599,49 @@
     ], 0.028, aluMat, 'frame'));
 
     var backShape = new THREE.Shape();
-    backShape.moveTo(-0.46, 0.12);
-    backShape.lineTo(0.46, 0.12);
-    backShape.lineTo(0.46, 0.68);
-    backShape.lineTo(0.35, 0.79);
-    backShape.lineTo(-0.35, 0.79);
-    backShape.lineTo(-0.46, 0.68);
+    backShape.moveTo(-0.50, 0.08);
+    backShape.lineTo(0.50, 0.08);
+    backShape.lineTo(0.50, 0.34);
+    backShape.lineTo(0.46, 0.40);
+    backShape.lineTo(0.50, 0.48);
+    backShape.lineTo(0.50, 0.69);
+    backShape.lineTo(0.36, 0.83);
+    backShape.lineTo(-0.36, 0.83);
+    backShape.lineTo(-0.50, 0.69);
+    backShape.lineTo(-0.50, 0.48);
+    backShape.lineTo(-0.46, 0.40);
+    backShape.lineTo(-0.50, 0.34);
     backShape.closePath();
-    var backGeo = new THREE.ExtrudeGeometry(backShape, { depth: 0.026, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
+    var backGeo = new THREE.ExtrudeGeometry(backShape, { depth: 0.034, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
     var backCloth = new THREE.Mesh(backGeo, fabricMat);
-    backCloth.position.set(0, 0, -0.013);
+    backCloth.position.set(0, 0, -0.017);
     backCloth.castShadow = true;
     backCloth.userData = { part: 'fabric' };
     backGroup.add(backCloth);
 
     var patchFront = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.135), logoMat);
-    patchFront.position.set(0, 0.58, 0.024);
+    patchFront.position.set(0, 0.58, 0.028);
     patchFront.userData = { part: 'logo' };
     backGroup.add(patchFront);
     var patchBack = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.135), logoMat);
-    patchBack.position.set(0, 0.58, -0.024);
+    patchBack.position.set(0, 0.58, -0.028);
     patchBack.rotation.y = Math.PI;
     patchBack.userData = { part: 'logo' };
     backGroup.add(patchBack);
     root.add(backGroup);
 
-    // 4. Real Walnut Armrests (oil-coated)
+    // 4. Connected Real Walnut Armrests (seated directly on upright & side bracket)
     var armGroups = [];
-    [-0.53, 0.53].forEach(function (ax) {
+    [-0.50, 0.50].forEach(function (ax) {
       var ag = new THREE.Group();
-      ag.position.set(ax, 0.06, 0.06);
-      var wood = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.055, 0.64), woodMat);
-      wood.position.set(0, 0.03, 0.02);
+      ag.position.set(ax, 0.04, 0.10);
+      var wood = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.055, 0.58), woodMat);
+      wood.position.set(0, 0.03, -0.06);
       wood.castShadow = true;
       wood.userData = { part: 'wood' };
       ag.add(wood);
-      var br = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.04, 0.52), blackMat);
-      br.position.set(0, -0.015, 0.02);
+      var br = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.045, 0.48), blackMat);
+      br.position.set(0, -0.015, -0.06);
       ag.add(br);
       root.add(ag);
       armGroups.push(ag);
@@ -638,7 +649,7 @@
 
     // 5. Carry Bag
     var bagGroup = new THREE.Group();
-    bagGroup.position.set(-1.08, -0.15, 0);
+    bagGroup.position.set(-1.10, -0.15, 0);
     var bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.88, 0.84), fabricMat);
     bagBody.castShadow = true;
     bagBody.userData = { part: 'bag' };
@@ -687,7 +698,7 @@
       requestAnimationFrame(loop);
       if (!isDragging) {
         rotY += velY;
-        rotX = Math.max(-0.25, Math.min(0.85, rotX + velX));
+        rotX = Math.max(-0.2, Math.min(0.95, rotX + velX));
         velY *= 0.94; velX *= 0.92;
         if (Math.abs(velY) < 0.001) rotY += 0.0016;
       }
@@ -698,17 +709,16 @@
       var deg = Math.round(((rotY * 180) / Math.PI) % 360);
       degVal.textContent = (deg < 0 ? deg + 360 : deg) + '° · ' + (isFolded ? '접힘' : '펼침');
 
-      // Real folded pose matching product photo: backrest folds flat onto seat, legs tuck flat, armrests lie parallel along sides
+      // True flat fold on ground: sled stays flat, uprights fold flat backward, backrest folds down onto seat, armrests lie flat along sides
       foldProgress += ((isFolded ? 1 : 0) - foldProgress) * 0.12;
-      backGroup.rotation.x = -0.18 + foldProgress * 1.68;
-      backGroup.position.y = -0.24 + foldProgress * 0.04;
-      seatGroup.rotation.x = -foldProgress * 0.05;
-      baseGroup.rotation.x = -foldProgress * 1.45;
-      baseGroup.position.y = -0.58 + foldProgress * 0.30;
-      baseGroup.position.z = -0.32 + foldProgress * 0.18;
+      legGroup.rotation.x = -foldProgress * 1.32;
+      rearLegGroup.rotation.x = foldProgress * 1.48;
+      seatGroup.position.y = -0.24 - foldProgress * 0.24;
+      backGroup.rotation.x = -0.18 + foldProgress * 1.66;
+      backGroup.position.y = -0.24 - foldProgress * 0.18;
       for (var a = 0; a < armGroups.length; a++) {
-        armGroups[a].position.y = 0.06 - foldProgress * 0.24;
-        armGroups[a].rotation.x = foldProgress * 0.06;
+        armGroups[a].position.y = 0.04 - foldProgress * 0.48;
+        armGroups[a].rotation.x = foldProgress * 0.02;
       }
 
       bagProgress += ((showBag ? 1 : 0) - bagProgress) * 0.12;
@@ -722,7 +732,6 @@
     loop();
   }
 
-  // Fallback Shaded 3D Canvas Engine (matches 370x260x425 proportions & real folded pose)
   function startCanvas3D() {
     var canvas = document.createElement('canvas');
     stage.appendChild(canvas);
@@ -764,7 +773,7 @@
 
     function projV(v) {
       var dist = zoomDist;
-      var scale = (Math.min(cw, ch) * 0.34) * (dist / (dist - v[2]));
+      var scale = (Math.min(cw, ch) * 0.36) * (dist / (dist - v[2]));
       return { x: cw * 0.5 + v[0] * scale, y: ch * 0.52 - v[1] * scale, z: v[2], s: scale };
     }
 
@@ -796,7 +805,7 @@
       requestAnimationFrame(draw);
       if (!isDragging) {
         rotY += velY;
-        rotX = Math.max(-0.25, Math.min(0.85, rotX + velX));
+        rotX = Math.max(-0.2, Math.min(0.95, rotX + velX));
         velY *= 0.94; velX *= 0.92;
         if (Math.abs(velY) < 0.001) rotY += 0.0016;
       }
@@ -850,56 +859,52 @@
         }
       }
 
-      var baseRx = -foldProgress * 1.45;
-      var baseY = -0.58 + foldProgress * 0.30;
-      var baseZ = -0.32 + foldProgress * 0.18;
-      function basePt(p) { return rotPt(p, baseRx, 0, baseY, baseZ); }
-
       pushTube([
-        basePt([-0.52, 0, -0.06]), basePt([-0.52, 0, 0.56]),
-        basePt([-0.44, 0, 0.66]), basePt([0.44, 0, 0.66]),
-        basePt([0.52, 0, 0.56]), basePt([0.52, 0, -0.06])
+        [-0.49, -0.58, -0.34], [-0.49, -0.58, 0.28],
+        [-0.41, -0.58, 0.38], [0.41, -0.58, 0.38],
+        [0.49, -0.58, 0.28], [0.49, -0.58, -0.34]
       ], 6.5, true);
-      pushTube([basePt([-0.32, 0, 0.66]), basePt([-0.20, 0, 0.66])], 9.5, false, '#191A1D');
-      pushTube([basePt([0.20, 0, 0.66]), basePt([0.32, 0, 0.66])], 9.5, false, '#191A1D');
+      pushTube([[-0.32, -0.58, 0.38], [-0.20, -0.58, 0.38]], 9.5, false, '#191A1D');
+      pushTube([[0.20, -0.58, 0.38], [0.32, -0.58, 0.38]], 9.5, false, '#191A1D');
 
-      var armY = 0.06 - foldProgress * 0.24;
-      pushTube([basePt([-0.52, 0, 0.54]), [-0.52, armY, 0.08]], 6.5, true);
-      pushTube([basePt([0.52, 0, 0.54]), [0.52, armY, 0.08]], 6.5, true);
+      var legRx = -foldProgress * 1.32;
+      function lPt(p) { return rotPt(p, legRx, 0, -0.58, 0.24); }
+      pushTube([[-0.49, -0.58, 0.24], lPt([-0.49, 0.62, -0.14])], 6.5, true);
+      pushTube([[0.49, -0.58, 0.24], lPt([0.49, 0.62, -0.14])], 6.5, true);
 
-      var sRx = -foldProgress * 0.05;
-      function sPt(p) { return rotPt(p, sRx, 0, -0.24, -0.24); }
+      var sY = -0.24 - foldProgress * 0.24;
+      function sPt(p) { return [p[0], p[1] + sY, p[2] - 0.24]; }
       pushTube([
-        sPt([-0.49, 0, 0]), sPt([-0.49, 0.02, 0.54]),
-        sPt([-0.40, 0.03, 0.64]), sPt([0.40, 0.03, 0.64]),
-        sPt([0.49, 0.02, 0.54]), sPt([0.49, 0, 0])
+        sPt([-0.49, 0, 0]), sPt([-0.49, 0.01, 0.50]),
+        sPt([-0.41, 0.02, 0.60]), sPt([0.41, 0.02, 0.60]),
+        sPt([0.49, 0.01, 0.50]), sPt([0.49, 0, 0])
       ], 6.3, true);
-      pushPoly([sPt([-0.46, 0.035, 0.03]), sPt([0.46, 0.035, 0.03]), sPt([0.46, 0.035, 0.50]), sPt([-0.46, 0.035, 0.50])], pal.rgb, null);
-      pushPoly([sPt([-0.46, 0.035, 0.50]), sPt([0.46, 0.035, 0.50]), sPt([0.34, 0.035, 0.61]), sPt([-0.34, 0.035, 0.61])], pal.hemRgb, shadeRgb(pal.rgb, 0.72));
+      pushPoly([sPt([-0.50, 0.03, 0.01]), sPt([0.50, 0.03, 0.01]), sPt([0.50, 0.03, 0.46]), sPt([-0.50, 0.03, 0.46])], pal.rgb, null);
+      pushPoly([sPt([-0.50, 0.03, 0.46]), sPt([0.50, 0.03, 0.46]), sPt([0.37, 0.03, 0.61]), sPt([-0.37, 0.03, 0.61])], pal.hemRgb, shadeRgb(pal.rgb, 0.72));
 
-      var bRx = -0.18 + foldProgress * 1.68;
-      var bY = -0.24 + foldProgress * 0.04;
+      var bRx = -0.18 + foldProgress * 1.66;
+      var bY = -0.24 - foldProgress * 0.18;
       function bPt(p) { return rotPt(p, bRx, 0, bY, -0.26); }
       pushTube([
         bPt([-0.49, 0, 0]), bPt([-0.49, 0.72, 0]),
         bPt([-0.40, 0.82, 0]), bPt([0.40, 0.82, 0]),
         bPt([0.49, 0.72, 0]), bPt([0.49, 0, 0])
       ], 6.5, true);
-      pushPoly([bPt([-0.46, 0.12, 0.015]), bPt([0.46, 0.12, 0.015]), bPt([0.46, 0.68, 0.015]), bPt([-0.46, 0.68, 0.015])], pal.rgb, shadeRgb(pal.rgb, 0.72));
-      pushPoly([bPt([-0.46, 0.68, 0.015]), bPt([0.46, 0.68, 0.015]), bPt([0.35, 0.79, 0.015]), bPt([-0.35, 0.79, 0.015])], pal.hemRgb, shadeRgb(pal.rgb, 0.72));
-      pushPoly([bPt([-0.09, 0.52, 0.025]), bPt([0.09, 0.52, 0.025]), bPt([0.09, 0.66, 0.025]), bPt([-0.09, 0.66, 0.025])], [20, 22, 24], '#3A3D42', true);
-      pushPoly([bPt([0.09, 0.52, -0.005]), bPt([-0.09, 0.52, -0.005]), bPt([-0.09, 0.66, -0.005]), bPt([0.09, 0.66, -0.005])], [20, 22, 24], '#3A3D42', true);
+      pushPoly([bPt([-0.50, 0.08, 0.015]), bPt([0.50, 0.08, 0.015]), bPt([0.50, 0.69, 0.015]), bPt([-0.50, 0.69, 0.015])], pal.rgb, shadeRgb(pal.rgb, 0.72));
+      pushPoly([bPt([-0.50, 0.69, 0.015]), bPt([0.50, 0.69, 0.015]), bPt([0.36, 0.82, 0.015]), bPt([-0.36, 0.82, 0.015])], pal.hemRgb, shadeRgb(pal.rgb, 0.72));
+      pushPoly([bPt([-0.09, 0.51, 0.025]), bPt([0.09, 0.51, 0.025]), bPt([0.09, 0.65, 0.025]), bPt([-0.09, 0.65, 0.025])], [20, 22, 24], '#3A3D42', true);
+      pushPoly([bPt([0.09, 0.51, -0.005]), bPt([-0.09, 0.51, -0.005]), bPt([-0.09, 0.65, -0.005]), bPt([0.09, 0.65, -0.005])], [20, 22, 24], '#3A3D42', true);
 
-      var aRx = foldProgress * 0.06;
-      [-0.53, 0.53].forEach(function (ax) {
-        function aPt(p) { return rotPt(p, aRx, ax, armY, 0.06); }
-        pushBox(-0.07, 0.07, 0.0, 0.055, -0.30, 0.34, aPt, pal.woodRgb);
-        pushBox(-0.045, 0.045, -0.04, 0.0, -0.24, 0.28, aPt, [25, 26, 30]);
+      var aY = 0.04 - foldProgress * 0.48;
+      [-0.50, 0.50].forEach(function (ax) {
+        function aPt(p) { return [p[0] + ax, p[1] + aY, p[2] + 0.04]; }
+        pushBox(-0.068, 0.068, 0.0, 0.055, -0.29, 0.29, aPt, pal.woodRgb);
+        pushBox(-0.042, 0.042, -0.04, 0.0, -0.24, 0.24, aPt, [25, 26, 30]);
       });
 
       if (bagProgress > 0.05) {
         var bs = bagProgress;
-        function bagPt(p) { return [p[0] - 1.04, p[1], p[2]]; }
+        function bagPt(p) { return [p[0] - 1.06, p[1], p[2]]; }
         pushBox(-0.06 * bs, 0.06 * bs, -0.58, -0.58 + 0.86 * bs, -0.40 * bs, 0.40 * bs, bagPt, pal.rgb);
         pushPoly([bagPt([-0.065 * bs, -0.25, -0.09]), bagPt([-0.065 * bs, -0.25, 0.09]), bagPt([-0.065 * bs, -0.11, 0.09]), bagPt([-0.065 * bs, -0.11, -0.09])], [20, 22, 24], null, true);
       }
@@ -911,11 +916,11 @@
           var sw = Math.max(2, it.r * (it.pa.s / 138));
           ctx.lineCap = 'round';
           if (it.alu) {
-            ctx.strokeStyle = '#929AA4'; ctx.lineWidth = sw + 1.4;
+            ctx.strokeStyle = '#9BA4AE'; ctx.lineWidth = sw + 1.4;
             ctx.beginPath(); ctx.moveTo(it.pa.x, it.pa.y); ctx.lineTo(it.pb.x, it.pb.y); ctx.stroke();
-            ctx.strokeStyle = '#D5DBE1'; ctx.lineWidth = sw;
+            ctx.strokeStyle = '#E8ECF1'; ctx.lineWidth = sw;
             ctx.beginPath(); ctx.moveTo(it.pa.x, it.pa.y); ctx.lineTo(it.pb.x, it.pb.y); ctx.stroke();
-            ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = sw * 0.34;
+            ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = sw * 0.34;
             ctx.beginPath(); ctx.moveTo(it.pa.x - 0.7, it.pa.y - 0.7); ctx.lineTo(it.pb.x - 0.7, it.pb.y - 0.7); ctx.stroke();
           } else {
             ctx.strokeStyle = it.col; ctx.lineWidth = sw;
