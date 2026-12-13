@@ -237,7 +237,7 @@
   var palette = {
     olive: {
       name: '카키 · 리얼 월넛 팔걸이 + 전용가방',
-      cssHex: '#3E4B30', rgb: [62, 75, 48], hemRgb: [48, 60, 36],
+      cssHex: '#354227', rgb: [53, 66, 39], hemRgb: [40, 52, 28],
       woodRgb: [54, 30, 21]
     },
     black: {
@@ -413,7 +413,7 @@
     var c = document.createElement('canvas');
     c.width = 512; c.height = 256;
     var ctx = c.getContext('2d');
-    ctx.fillStyle = '#361E15';
+    ctx.fillStyle = '#28140D';
     ctx.fillRect(0, 0, 512, 256);
     for (var y = 0; y < 256; y += 3) {
       ctx.strokeStyle = y % 6 === 0 ? 'rgba(25,12,8,0.45)' : 'rgba(115,75,55,0.28)';
@@ -463,7 +463,7 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.96;
+    renderer.toneMappingExposure = 0.84;
     stage.appendChild(renderer.domElement);
 
     var scene = new THREE.Scene();
@@ -471,18 +471,18 @@
     camera.position.set(0, 1.35, zoomDist);
     camera.lookAt(0, -0.05, 0);
 
-    var hemi = new THREE.HemisphereLight(0xffffff, 0x8a8275, 0.92);
+    var hemi = new THREE.HemisphereLight(0xffffff, 0x70685c, 0.58);
     scene.add(hemi);
-    var key = new THREE.DirectionalLight(0xfff8ee, 1.10);
+    var key = new THREE.DirectionalLight(0xfff7ec, 0.82);
     key.position.set(3.2, 5.5, 4.2);
     key.castShadow = true;
     key.shadow.mapSize.width = 1024;
     key.shadow.mapSize.height = 1024;
     scene.add(key);
-    var fill = new THREE.DirectionalLight(0xeef4ff, 0.85);
+    var fill = new THREE.DirectionalLight(0xeef4ff, 0.45);
     fill.position.set(-4, 3, 2);
     scene.add(fill);
-    var rim = new THREE.DirectionalLight(0xffffff, 0.55);
+    var rim = new THREE.DirectionalLight(0xffffff, 0.30);
     rim.position.set(0, 3, -5);
     scene.add(rim);
 
@@ -493,7 +493,7 @@
     scene.add(floor);
 
     // Bright anodized silver aluminum (not dark gray)
-    var aluMat = new THREE.MeshStandardMaterial({ color: 0xECEFF4, metalness: 0.42, roughness: 0.26 });
+    var aluMat = new THREE.MeshStandardMaterial({ color: 0xDCE1E8, metalness: 0.45, roughness: 0.25 });
     var blackMat = new THREE.MeshStandardMaterial({ color: 0x191A1D, metalness: 0.2, roughness: 0.65 });
     var fabricMat = new THREE.MeshStandardMaterial({
       map: makeOxfordTexture(palette.olive.cssHex, false),
@@ -520,45 +520,46 @@
       return m;
     }
 
-    // 1. Floor Sled (stays flat on floor when folded!)
+    // 1. Floor Sled (compact footprint matching Photos 1-3: front bar flush with front uprights)
     var sledGroup = new THREE.Group();
     sledGroup.position.set(0, -0.58, 0);
     sledGroup.add(makeTube([
-      new THREE.Vector3(-0.49, 0, -0.34),
-      new THREE.Vector3(-0.49, 0, 0.28),
-      new THREE.Vector3(-0.41, 0, 0.38),
-      new THREE.Vector3(0.41, 0, 0.38),
-      new THREE.Vector3(0.49, 0, 0.28),
-      new THREE.Vector3(0.49, 0, -0.34)
+      new THREE.Vector3(-0.49, 0, -0.28),
+      new THREE.Vector3(-0.49, 0, 0.24),
+      new THREE.Vector3(-0.41, 0, 0.34),
+      new THREE.Vector3(0.41, 0, 0.34),
+      new THREE.Vector3(0.49, 0, 0.24),
+      new THREE.Vector3(0.49, 0, -0.28)
     ], 0.028, aluMat, 'frame'));
 
-    [-0.26, 0.26].forEach(function (rx) {
-      var pad = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.11, 16), blackMat);
+    [-0.25, 0.25].forEach(function (rx) {
+      var pad = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.10, 16), blackMat);
       pad.rotation.z = Math.PI / 2;
-      pad.position.set(rx, 0, 0.38);
+      pad.position.set(rx, 0, 0.34);
       pad.userData = { part: 'pad' };
       sledGroup.add(pad);
     });
     root.add(sledGroup);
 
-    // Front & Rear Uprights (pivot flat backward onto the floor when folded!)
+    // Front Uprights: rise directly from front floor curve (z=0.30) straight up to front of armrests
     var legGroup = new THREE.Group();
-    legGroup.position.set(0, -0.58, 0.32);
+    legGroup.position.set(0, -0.58, 0.30);
     [-0.49, 0.49].forEach(function (lx) {
       legGroup.add(makeTube([
         new THREE.Vector3(lx, 0, 0),
-        new THREE.Vector3(lx, 0.63, -0.18)
+        new THREE.Vector3(lx, 0.60, -0.05)
       ], 0.028, aluMat, 'frame'));
     });
     root.add(legGroup);
 
+    // Rear Uprights: rise cleanly from rear floor corners (z=-0.28) up to rear armrest/backrest hinge
     var rearLegGroup = new THREE.Group();
-    rearLegGroup.position.set(0, -0.58, -0.34);
+    rearLegGroup.position.set(0, -0.58, -0.28);
     [-0.49, 0.49].forEach(function (lx) {
       rearLegGroup.add(makeTube([
         new THREE.Vector3(lx, 0, 0),
-        new THREE.Vector3(lx, 0.60, 0.38)
-      ], 0.026, aluMat, 'frame'));
+        new THREE.Vector3(lx, 0.58, 0.12)
+      ], 0.027, aluMat, 'frame'));
     });
     root.add(rearLegGroup);
 
@@ -647,14 +648,14 @@
     var armGroups = [];
     [-0.50, 0.50].forEach(function (ax) {
       var ag = new THREE.Group();
-      ag.position.set(ax, 0.04, 0.10);
-      var wood = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.055, 0.58), woodMat);
-      wood.position.set(0, 0.03, -0.06);
+      ag.position.set(ax, 0.02, 0.06);
+      var wood = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.052, 0.56), woodMat);
+      wood.position.set(0, 0.03, -0.04);
       wood.castShadow = true;
       wood.userData = { part: 'wood' };
       ag.add(wood);
-      var br = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.045, 0.48), blackMat);
-      br.position.set(0, -0.015, -0.06);
+      var br = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.045, 0.46), blackMat);
+      br.position.set(0, -0.015, -0.04);
       ag.add(br);
       root.add(ag);
       armGroups.push(ag);
@@ -740,8 +741,8 @@
       rearLegGroup.rotation.x = foldProgress * 1.46;
       rearLegGroup.position.y = -0.58 + foldProgress * 0.24;
       for (var a = 0; a < armGroups.length; a++) {
-        armGroups[a].position.y = 0.04 - foldProgress * 0.42;
-        armGroups[a].position.z = 0.10 - foldProgress * 0.06;
+        armGroups[a].position.y = 0.02 - foldProgress * 0.36;
+        armGroups[a].position.z = 0.06 + foldProgress * 0.16;
         armGroups[a].rotation.x = foldProgress * 0.04;
       }
 
