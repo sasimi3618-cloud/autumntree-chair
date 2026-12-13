@@ -237,18 +237,18 @@
   var palette = {
     olive: {
       name: '카키 · 리얼 월넛 팔걸이 + 전용가방',
-      cssHex: '#5A6747', rgb: [90, 103, 71], hemRgb: [70, 82, 54],
-      woodRgb: [72, 42, 30]
+      cssHex: '#3E4B30', rgb: [62, 75, 48], hemRgb: [48, 60, 36],
+      woodRgb: [54, 30, 21]
     },
     black: {
       name: '블랙 · 리얼 월넛 팔걸이 + 전용가방',
-      cssHex: '#1E2024', rgb: [30, 32, 36], hemRgb: [20, 22, 25],
-      woodRgb: [72, 42, 30]
+      cssHex: '#141619', rgb: [20, 22, 25], hemRgb: [14, 16, 18],
+      woodRgb: [54, 30, 21]
     },
     tan: {
       name: '탄색(TAN) · 2025 리뉴얼 톤 + 리얼 월넛',
-      cssHex: '#CBB99B', rgb: [203, 185, 155], hemRgb: [178, 160, 130],
-      woodRgb: [72, 42, 30]
+      cssHex: '#C4B090', rgb: [196, 176, 144], hemRgb: [170, 150, 120],
+      woodRgb: [54, 30, 21]
     }
   };
 
@@ -406,7 +406,7 @@
     var c = document.createElement('canvas');
     c.width = 512; c.height = 256;
     var ctx = c.getContext('2d');
-    ctx.fillStyle = '#4E3024';
+    ctx.fillStyle = '#361E15';
     ctx.fillRect(0, 0, 512, 256);
     for (var y = 0; y < 256; y += 3) {
       ctx.strokeStyle = y % 6 === 0 ? 'rgba(25,12,8,0.45)' : 'rgba(115,75,55,0.28)';
@@ -456,7 +456,7 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 0.96;
     stage.appendChild(renderer.domElement);
 
     var scene = new THREE.Scene();
@@ -464,9 +464,9 @@
     camera.position.set(0, 1.35, zoomDist);
     camera.lookAt(0, -0.05, 0);
 
-    var hemi = new THREE.HemisphereLight(0xffffff, 0x9b9387, 1.25);
+    var hemi = new THREE.HemisphereLight(0xffffff, 0x8a8275, 0.92);
     scene.add(hemi);
-    var key = new THREE.DirectionalLight(0xfff9f0, 1.25);
+    var key = new THREE.DirectionalLight(0xfff8ee, 1.10);
     key.position.set(3.2, 5.5, 4.2);
     key.castShadow = true;
     key.shadow.mapSize.width = 1024;
@@ -709,16 +709,26 @@
       var deg = Math.round(((rotY * 180) / Math.PI) % 360);
       degVal.textContent = (deg < 0 ? deg + 360 : deg) + '° · ' + (isFolded ? '접힘' : '펼침');
 
-      // True flat fold on ground: sled stays flat, uprights fold flat backward, backrest folds down onto seat, armrests lie flat along sides
+      // Real-world clamshell flat fold (matches official Autumntree folded photo):
+      // Seat folds UP toward backrest, sled+legs fold flat into same plane, armrests align along outer sides, pack rests flat
       foldProgress += ((isFolded ? 1 : 0) - foldProgress) * 0.12;
-      legGroup.rotation.x = -foldProgress * 1.32;
-      rearLegGroup.rotation.x = foldProgress * 1.48;
-      seatGroup.position.y = -0.24 - foldProgress * 0.24;
-      backGroup.rotation.x = -0.18 + foldProgress * 1.66;
-      backGroup.position.y = -0.24 - foldProgress * 0.18;
+      root.rotation.x = rotX + foldProgress * 0.22;
+      seatGroup.rotation.x = -foldProgress * 1.42;
+      seatGroup.position.y = -0.24 + foldProgress * 0.02;
+      backGroup.rotation.x = -0.18 + foldProgress * 1.56;
+      backGroup.position.y = -0.24 - foldProgress * 0.14;
+      sledGroup.rotation.x = -foldProgress * 1.42;
+      sledGroup.position.y = -0.58 + foldProgress * 0.22;
+      sledGroup.position.z = -foldProgress * 0.12;
+      legGroup.rotation.x = -foldProgress * 1.42;
+      legGroup.position.y = -0.58 + foldProgress * 0.22;
+      legGroup.position.z = 0.24 - foldProgress * 0.26;
+      rearLegGroup.rotation.x = foldProgress * 1.42;
+      rearLegGroup.position.y = -0.58 + foldProgress * 0.22;
       for (var a = 0; a < armGroups.length; a++) {
-        armGroups[a].position.y = 0.04 - foldProgress * 0.48;
-        armGroups[a].rotation.x = foldProgress * 0.02;
+        armGroups[a].position.y = 0.04 - foldProgress * 0.40;
+        armGroups[a].position.z = 0.10 - foldProgress * 0.08;
+        armGroups[a].rotation.x = foldProgress * 0.05;
       }
 
       bagProgress += ((showBag ? 1 : 0) - bagProgress) * 0.12;
